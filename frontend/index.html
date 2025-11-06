@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Job Fit Analyzer</title>
+
+<!-- Bootstrap CSS -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<!-- Google Fonts & Font Awesome -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+:root {
+  --primary: #6a5af9;
+  --muted: #c5c6ca;
+  --bg-gradient: linear-gradient(135deg, #0a1930, #2b0f77);
+  --card-bg: #121e3d;
+  --btn-bg: #6a5af9;
+  --btn-hover: #4b3fd2;
+}
+
+body { font-family: 'Poppins', sans-serif; background: var(--bg-gradient); color: #eaeaea; margin:0; scroll-behavior: smooth;}
+.navbar { background: #0f1a3a; box-shadow: 0 2px 6px rgba(0,0,0,0.2);}
+.navbar-brand { font-weight:600;color: var(--primary)!important;}
+section { min-height:100vh; display:flex; align-items:center; justify-content:center; flex-direction:column; padding:60px 20px; position:relative;}
+.card { border-radius:16px; padding:30px; width:100%; max-width:600px; background:var(--card-bg); color:#fff; box-shadow:0 8px 20px rgba(0,0,0,0.2);}
+input[type=text], input[type=password] { width:100%; padding:10px; margin-bottom:15px; border-radius:8px; border:1px solid #333; background:#0f1a3a; color:white;}
+.btn-primary, .btn-success { background: var(--btn-bg); border:none; color:white;}
+.btn-primary:hover, .btn-success:hover { background: var(--btn-hover);}
+.dropzone { border:2px dashed #6a5af9; border-radius:12px; padding:40px; cursor:pointer; text-align:center; position:relative; color:var(--muted);}
+.drop-input { position:absolute; opacity:0; width:100%; height:100%; left:0; top:0; cursor:pointer;}
+.file-preview { margin-top:15px; display:flex; align-items:center; gap:10px; justify-content:center;}
+.side-progress { position: fixed; top:50%; left:20px; transform: translateY(-50%); display:flex; flex-direction:column; gap:12px; z-index:1000;}
+.step-indicator { width:14px; height:14px; border-radius:50%; background:#777; transition: all 0.3s;}
+.step-indicator.active { background:var(--primary); transform:scale(1.2);}
+footer { background:#0f1a3a; text-align:center; padding:15px 0; border-top:1px solid #1f2b56; font-size:0.9rem; color:#aaa;}
+.score-circle { width:90px; height:90px; border-radius:50%; background: linear-gradient(180deg,#222b5a,#2b356a); display:flex; align-items:center; justify-content:center; flex-direction:column; font-weight:700;}
+.results-card { margin-top:20px; padding:20px; background:#1a2448; border-radius:12px; border:1px solid #2e3a6a;}
+</style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg fixed-top">
+  <div class="container">
+    <a class="navbar-brand" href="#hero"><i class="fa-solid fa-briefcase"></i> Job Fit Analyzer</a>
+  </div>
+</nav>
+
+<div class="side-progress">
+  <div class="step-indicator active" data-step="1"></div>
+  <div class="step-indicator" data-step="2"></div>
+  <div class="step-indicator" data-step="3"></div>
+  <div class="step-indicator" data-step="4"></div>
+</div>
+
+<!-- Hero Section -->
+<section id="hero">
+  <h1>Welcome to Job Fit Analyzer</h1>
+  <p>Check how well your resume matches your dream job before you apply.</p>
+  <button class="btn btn-success mt-4 px-4 py-2 fw-bold" id="startBtn">Get Started</button>
+</section>
+
+<!-- Step 1: Register & Login -->
+<section id="step1" class="section" style="display:none;">
+  <div class="card text-center">
+    <h2>Register</h2>
+    <input type="text" id="regUsername" class="form-control mb-2" placeholder="Username">
+    <input type="password" id="regPassword" class="form-control mb-2" placeholder="Password">
+    <button class="btn btn-primary w-100 mb-3" id="registerBtn">Register</button>
+
+    <h2>Login</h2>
+    <input type="text" id="username" class="form-control mb-2" placeholder="Username">
+    <input type="password" id="password" class="form-control mb-2" placeholder="Password">
+    <button class="btn btn-primary w-100" id="loginBtn">Login</button>
+    <div class="text-danger mt-2" id="loginError" style="display:none;"></div>
+  </div>
+</section>
+
+<!-- Step 2: Upload Job Description -->
+<section id="step2" class="section" style="display:none;">
+  <div class="card text-center">
+    <h2>Upload Job Description</h2>
+    <div class="dropzone" id="jdDrop">
+      <input type="file" id="jdFile" class="drop-input" accept=".pdf,.doc,.docx,.txt">
+      <div><i class="fa-solid fa-cloud-arrow-up fa-2x mb-2 text-primary"></i><br>Drop file here or click to browse</div>
+      <div class="file-preview" id="jdPreview"></div>
+    </div>
+    <button class="btn btn-primary mt-3 w-100" id="jdNext" disabled>Next: Upload Resume</button>
+  </div>
+</section>
+
+<!-- Step 3: Upload Resume -->
+<section id="step3" class="section" style="display:none;">
+  <div class="card text-center">
+    <h2>Upload Resume</h2>
+    <div class="dropzone" id="resDrop">
+      <input type="file" id="resumeFile" class="drop-input" accept=".pdf">
+      <div><i class="fa-solid fa-upload fa-2x mb-2 text-primary"></i><br>Drop PDF here or click to browse</div>
+      <div class="file-preview" id="resumePreview"></div>
+    </div>
+    <button class="btn btn-primary mt-3 w-100" id="analyzeBtn" disabled>Analyze</button>
+  </div>
+</section>
+
+<!-- Step 4: Results -->
+<section id="step4" class="section" style="display:none;">
+  <div class="card">
+    <h2 class="text-center">ATS Results</h2>
+    <div class="results-card">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5>ATS Score</h5>
+        <div class="score-circle" id="atsScore">--%</div>
+      </div>
+      <div class="mb-3">
+        <div class="d-flex justify-content-between mb-1">
+          <small>Keyword Match</small><small id="kwVal">--%</small>
+        </div>
+        <div class="progress" style="height:10px;">
+          <div id="kwBar" class="progress-bar" style="width:0%"></div>
+        </div>
+      </div>
+      <div class="mb-3">
+        <div class="d-flex justify-content-between mb-1">
+          <small>Skill Relevance</small><small id="skillVal">--%</small>
+        </div>
+        <div class="progress" style="height:10px;">
+          <div id="skillBar" class="progress-bar" style="width:0%"></div>
+        </div>
+      </div>
+      <hr>
+      <h6>Missing Keywords</h6>
+      <p id="missingList" class="text-muted mb-2">—</p>
+      <h6>Suggestions</h6>
+      <ul id="suggestList" class="text-muted"></ul>
+    </div>
+  </div>
+</section>
+
+<footer>&copy; 2025 Job Fit Analyzer</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// Step navigation
+function showStep(stepNum) {
+    document.querySelectorAll('section').forEach((sec,i)=>{sec.style.display='none';});
+    document.getElementById('step'+stepNum).style.display='flex';
+    document.querySelectorAll('.step-indicator').forEach((el,i)=>{el.classList.toggle('active',i<stepNum);});
+}
+
+// Hero start button
+document.getElementById('startBtn').addEventListener('click',()=>{showStep(1);});
+
+// Enable JD next button
+document.getElementById('jdFile').addEventListener('change',()=>{
+    document.getElementById('jdNext').disabled=false;
+});
+
+// JD next
+document.getElementById('jdNext').addEventListener('click',()=>{showStep(3);});
+
+// Enable resume analyze button
+document.getElementById('resumeFile').addEventListener('change',()=>{
+    document.getElementById('analyzeBtn').disabled=false;
+});
+
+// Analyze resume (simulate result)
+document.getElementById('analyzeBtn').addEventListener('click',()=>{
+    showStep(4);
+    // Simulate score
+    let score=Math.floor(Math.random()*41)+60;
+    document.getElementById('atsScore').innerText=score+'%';
+    let kw=Math.floor(Math.random()*41)+50;
+    let skill=Math.floor(Math.random()*41)+50;
+    document.getElementById('kwVal').innerText=kw+'%';
+    document.getElementById('skillVal').innerText=skill+'%';
+    document.getElementById('kwBar').style.width=kw+'%';
+    document.getElementById('skillBar').style.width=skill+'%';
+    document.getElementById('missingList').innerText='Communication, Leadership';
+    document.getElementById('suggestList').innerHTML='<li>Include more action verbs</li><li>Highlight certifications</li>';
+});
+
+// Register
+document.getElementById('registerBtn').addEventListener('click',async()=>{
+    const username=document.getElementById('regUsername').value;
+    const password=document.getElementById('regPassword').value;
+    if(!username||!password){alert('Enter username and password');return;}
+    let res=await fetch('/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username,password})});
+    let data=await res.json();
+    alert(data.message);
+});
+
+// Login
+document.getElementById('loginBtn').addEventListener('click',async()=>{
+    const username=document.getElementById('username').value;
+    const password=document.getElementById('password').value;
+    if(!username||!password){alert('Enter username and password');return;}
+    let res=await fetch('/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username,password})});
+    let data=await res.json();
+    if(data.success){showStep(2);}
+    else{document.getElementById('loginError').style.display='block'; document.getElementById('loginError').innerText=data.message;}
+});
+</script>
+</body>
+</html>
