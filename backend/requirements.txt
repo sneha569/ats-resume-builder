@@ -1,6 +1,10 @@
 Flask
 Flask-Cors
-scikit-learn
 PyMuPDF
+scikit-learn
+numpy
+scipy
 docx2txt
+joblib
 rapidfuzz
+gunicorn
