@@ -1,0 +1,6 @@
+Flask
+Flask-Cors
+scikit-learn
+PyMuPDF
+docx2txt
+rapidfuzz
